@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asad Core | Creative Developer & Designer</title>
+
+    <!-- Fonts: Space Grotesk for Headings, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Scripts & Styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              dark: "#050505",
+              accent: "#D4FF3F",
+              muted: "#151515",
+              border: "rgba(212, 255, 63, 0.2)",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              display: ["Space Grotesk", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        background-color: #050505;
+        color: #ffffff;
+        cursor: none;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.02);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .glass-card:hover {
+        background: rgba(212, 255, 63, 0.03);
+        border-color: #d4ff3f;
+        transform: scale(1.02);
+      }
+
+      /* High-End Custom Cursor */
+      @media (min-width: 1024px) {
+        #cursor {
+          width: 10px;
+          height: 10px;
+          background: #d4ff3f;
+          border-radius: 50%;
+          position: fixed;
+          pointer-events: none;
+          z-index: 9999;
+        }
+
+        #cursor-outline {
+          width: 40px;
+          height: 40px;
+          border: 1.5px solid #d4ff3f;
+          border-radius: 50%;
+          position: fixed;
+          pointer-events: none;
+          z-index: 9998;
+          transition: transform 0.2s ease-out;
+        }
+      }
+
+      /* Noise Background overlay */
+      .noise {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("https://grainy-gradients.vercel.app/noise.svg");
+        opacity: 0.04;
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      .gradient-glow {
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(212, 255, 63, 0.08) 0%,
+          transparent 70%
+        );
+        filter: blur(80px);
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .outline-text {
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+        color: transparent;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #050505;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d4ff3f;
+        border-radius: 10px;
+      }
+
+      .line-growth {
+        height: 1px;
+        background: #d4ff3f;
+        width: 0%;
+      }
+
+      @keyframes marquee {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      .animate-marquee {
+        display: flex;
+        width: max-content;
+        animation: marquee 35s linear infinite;
+      }
+
+      /* Mobile Menu Fix */
+      @media (max-width: 768px) {
+        body.menu-open {
+          overflow: hidden;
+        }
+      }
+
+      /* Mobile Menu Animations */
+      #mobile-menu.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      #mobile-menu-btn.active #line1 {
+        transform: rotate(45deg) translateY(7px);
+        background-color: #d4ff3f;
+      }
+
+      #mobile-menu-btn.active #line2 {
+        opacity: 0;
+      }
+
+      #mobile-menu-btn.active #line3 {
+        transform: rotate(-45deg) translateY(-7px);
+        background-color: #d4ff3f;
+      }
+
+      .mobile-menu-link {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.3s ease;
+      }
+
+      #mobile-menu.active .mobile-menu-link {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      #mobile-menu.active .mobile-menu-link:nth-child(1) {
+        transition-delay: 0.1s;
+      }
+
+      #mobile-menu.active .mobile-menu-link:nth-child(2) {
+        transition-delay: 0.2s;
+      }
+
+      #mobile-menu.active .mobile-menu-link:nth-child(3) {
+        transition-delay: 0.3s;
+      }
+
+      #mobile-menu.active .mobile-menu-link:nth-child(4) {
+        transition-delay: 0.4s;
+      }
+    </style>
+  </head>
+  <body class="selection:bg-accent selection:text-dark">
+    <!-- Preloader -->
+    <div
+      id="preloader"
+      class="fixed inset-0 z-[100] bg-dark flex flex-col items-center justify-center"
+    >
+      <div class="overflow-hidden">
+        <h1
+          id="loader-logo"
+          class="text-3xl md:text-4xl font-display font-bold tracking-tighter italic text-accent opacity-0"
+        >
+          AC.
+        </h1>
+      </div>
+      <div class="w-20 md:w-24 h-[1px] bg-white/10 mt-6 overflow-hidden">
+        <div
+          id="loader-bar"
+          class="w-0 h-full bg-accent shadow-[0_0_15px_#D4FF3F]"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Cursor Elements -->
+    <div id="cursor"></div>
+    <div id="cursor-outline"></div>
+
+    <div class="noise"></div>
+
+    <!-- Sticky Navigation -->
+    <nav
+      class="fixed top-0 w-full z-50 px-4 md:px-8 py-6 md:py-8 flex justify-between items-center transition-all duration-500"
+      id="navbar"
+    >
+      <a
+        href="#"
+        class="text-xl md:text-2xl font-display font-bold tracking-tighter text-white"
+        >ASAD CORE<span class="text-accent">.</span></a
+      >
+
+      <div class="flex items-center gap-4 md:gap-10">
+        <div
+          class="hidden md:flex gap-10 text-[10px] uppercase tracking-[0.3em] font-medium opacity-60"
+        >
+          <a
+            href="index.html#work"
+            class="hover:text-accent hover:opacity-100 transition-all"
+            >Projects</a
+          >
+          <a
+            href="about.html"
+            class="hover:text-accent hover:opacity-100 transition-all"
+            >About</a
+          >
+          <a
+            href="contact.html"
+            class="hover:text-accent hover:opacity-100 transition-all"
+            >Contact</a
+          >
+        </div>
+        <a
+          href="https://wa.me/919266495343?text=Hi%20Asad%2C%20I%20want%20to%20start%20a%20new%20website%20project.%20Please%20share%20details."
+          target="_blank"
+          class="hidden md:block px-4 md:px-8 py-2 md:py-3 bg-white text-dark rounded-full text-[10px] md:text-xs font-bold hover:bg-accent transition-all duration-300 transform active:scale-95 whitespace-nowrap"
+        >
+          START A PROJECT
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button
+          id="mobile-menu-btn"
+          class="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 relative z-50"
+          aria-label="Toggle menu"
+        >
+          <span
+            class="w-6 h-0.5 bg-white transition-all duration-300 origin-center"
+            id="line1"
+          ></span>
+          <span
+            class="w-6 h-0.5 bg-white transition-all duration-300"
+            id="line2"
+          ></span>
+          <span
+            class="w-6 h-0.5 bg-white transition-all duration-300 origin-center"
+            id="line3"
+          ></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div
+      id="mobile-menu"
+      class="fixed inset-0 bg-dark/95 backdrop-blur-xl z-40 opacity-0 pointer-events-none transition-all duration-500 md:hidden flex flex-col items-center justify-center gap-8"
+    >
+      <a
+        href="index.html#projects"
+        class="text-3xl font-display font-bold italic uppercase text-white hover:text-accent"
+        >Projects</a
+      >
+      <a
+        href="about.html"
+        class="text-3xl font-display font-bold italic uppercase text-white hover:text-accent"
+        >About</a
+      >
+      <a
+        href="contact.html"
+        class="text-3xl font-display font-bold italic uppercase text-white hover:text-accent"
+        >Contact</a
+      >
+      <a
+        href="https://wa.me/919266495343?text=Hi%20Asad%2C%20I%20want%20to%20start%20a%20new%20website%20project.%20Please%20share%20details."
+        target="_blank"
+        class="mobile-menu-link px-8 py-3 bg-accent text-dark rounded-full text-sm font-bold mt-6 transform active:scale-95 inline-block text-center"
+      >
+        START A PROJECT
+      </a>
+        </div>
+      </div>
+
+    <!-- Hero Section -->
+    <section
+      class="min-h-screen flex flex-col justify-center px-4 md:px-8 relative pt-20 md:pt-20"
+    >
+      <div class="gradient-glow top-0 right-0 hidden md:block"></div>
+      <div class="gradient-glow bottom-0 left-0 hidden md:block"></div>
+
+      <div class="max-w-[1400px] mx-auto w-full">
+        <div class="mb-6 md:mb-8 flex items-center gap-4 hero-reveal">
+          <div class="w-8 md:w-12 h-[1px] bg-accent"></div>
+          <span
+            class="text-accent font-display uppercase tracking-[0.4em] text-[8px] md:text-[10px] font-bold"
+            >Aesthetic Digital Architect</span
+          >
+        </div>
+
+        <h1
+          class="text-5xl md:text-8xl lg:text-[9vw] font-display font-bold leading-[0.9] md:leading-[0.85] tracking-tight mb-8 md:mb-12 hero-title"
+        >
+          ELITE <br />
+          <span class="outline-text">DESIGN</span> & <br />
+          <span class="text-accent">DEV</span> CORE.
+        </h1>
+
+        <div class="grid md:grid-cols-12 gap-8 md:gap-10 items-end hero-reveal">
+          <div class="md:col-span-4">
+            <p
+              class="text-sm md:text-lg text-gray-400 leading-relaxed border-l-2 border-accent/20 pl-4 md:pl-6"
+            >
+              Bridging the gap between raw functionality and cinematic web
+              aesthetics. Every interaction is a statement.
+            </p>
+          </div>
+          <div
+            class="md:col-span-8 flex flex-col md:flex-row justify-end gap-6 md:gap-12 text-xs md:text-sm"
+          >
+            <div class="flex flex-col">
+              <span
+                class="text-gray-500 uppercase tracking-widest text-[8px] md:text-[10px] mb-2"
+                >Based In</span
+              >
+              <span class="font-medium uppercase tracking-tighter italic"
+                >Delhi, IN</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="text-gray-500 uppercase tracking-widest text-[8px] md:text-[10px] mb-2"
+                >Available for</span
+              >
+              <span class="font-medium uppercase tracking-tighter italic"
+                >Freelance & Contract</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Showcase -->
+    <section
+      id="about"
+      class="py-16 md:py-32 px-4 md:px-8 bg-dark relative z-10"
+    >
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12 md:mb-20">
+          <h2
+            class="text-4xl md:text-5xl lg:text-[5vw] font-display font-bold tracking-tighter leading-none reveal-type"
+          >
+            CRAFTING<br /><span class="text-accent">THE SOUL</span> OF WEB.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-4 md:gap-6">
+          <!-- Large Bio Card -->
+          <div
+            class="md:col-span-4 glass-card rounded-2xl md:rounded-[2.5rem] p-6 md:p-12 flex flex-col justify-between aspect-video md:aspect-auto h-auto md:h-[400px]"
+          >
+            <div class="flex justify-between items-start">
+              <i
+                data-lucide="scan"
+                class="text-accent w-8 h-8 md:w-10 md:h-10"
+              ></i>
+              <span
+                class="text-[8px] md:text-[10px] uppercase tracking-widest opacity-40"
+                >Section 01</span
+              >
+            </div>
+            <div>
+              <h3
+                class="text-2xl md:text-4xl font-display font-bold mb-4 md:mb-6 italic tracking-tight"
+              >
+                I create premium experiences for humans, not just algorithms.
+              </h3>
+              <p
+                class="text-gray-400 max-w-lg text-sm md:text-base leading-loose"
+              >
+                Specializing in Next.js, Framer Motion, and GSAP. My mission is
+                to make the internet look as good as it feels.
+              </p>
+            </div>
+          </div>
+
+          <!-- Circular Skill Wheel Placeholder -->
+          <div
+            class="md:col-span-2 glass-card rounded-2xl md:rounded-[2.5rem] p-6 md:p-10 flex flex-col items-center justify-center relative overflow-hidden"
+          >
+            <div class="absolute inset-0 bg-accent/5 opacity-20"></div>
+            <h3
+              class="text-[8px] md:text-xs uppercase tracking-widest mb-6 md:mb-10 opacity-60"
+            >
+              Technologies
+            </h3>
+            <div class="grid grid-cols-2 gap-3 md:gap-4 text-center w-full">
+              <div
+                class="p-3 md:p-4 bg-white/5 rounded-xl md:rounded-2xl border border-white/5 font-display font-bold text-xs md:text-sm hover:text-accent"
+              >
+                REACT
+              </div>
+              <div
+                class="p-3 md:p-4 bg-white/5 rounded-xl md:rounded-2xl border border-white/5 font-display font-bold text-xs md:text-sm hover:text-accent"
+              >
+                GSAP
+              </div>
+              <div
+                class="p-3 md:p-4 bg-white/5 rounded-xl md:rounded-2xl border border-white/5 font-display font-bold text-xs md:text-sm hover:text-accent"
+              >
+                THREJS
+              </div>
+              <div
+                class="p-3 md:p-4 bg-white/5 rounded-xl md:rounded-2xl border border-white/5 font-display font-bold text-xs md:text-sm hover:text-accent"
+              >
+                WEBGL
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Stat -->
+          <div
+            class="md:col-span-2 glass-card rounded-2xl md:rounded-[2.5rem] p-6 md:p-8 flex items-center justify-between group"
+          >
+            <div>
+              <p class="text-gray-500 text-[8px] md:text-xs uppercase mb-1">
+                Experience
+              </p>
+              <h4
+                class="text-2xl md:text-4xl font-display font-bold tracking-tight"
+              >
+                4+ YEARS
+              </h4>
+            </div>
+            <i
+              data-lucide="trending-up"
+              class="text-accent w-6 h-6 md:w-8 md:h-8 opacity-40 group-hover:opacity-100 transition-opacity"
+            ></i>
+          </div>
+
+            <!-- Mini Contact Card -->
+            <a
+            href="https://wa.me/919266495343?text=Hi%20Asad%2C%20I%20want%20to%20start%20a%20new%20website%20project.%20Please%20share%20details."
+            target="_blank"
+            class="md:col-span-4 glass-card rounded-2xl md:rounded-[2.5rem] p-6 md:p-8 flex flex-col md:flex-row items-center justify-between bg-accent group cursor-pointer overflow-hidden relative gap-4"
+            >
+            <div
+              class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500"
+            ></div>
+            <h4
+              class="text-xl md:text-3xl font-display font-bold tracking-tighter text-dark z-10 italic text-center md:text-left"
+            >
+              WANT TO TALK BUSINESS?
+            </h4>
+            <div
+              class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-dark flex-shrink-0 flex items-center justify-center z-10"
+            >
+              <i
+              data-lucide="arrow-up-right"
+              class="text-accent group-hover:scale-125 transition-transform w-5 h-5 md:w-6 md:h-6"
+              ></i>
+            </div>
+            </a>
+          </div>
+          </div>
+        </section>
+
+    <!-- Work Section -->
+    <section id="work" class="py-16 md:py-32 px-4 md:px-8">
+      <div class="max-w-[1400px] mx-auto">
+        <div
+          class="flex flex-col md:flex-row md:justify-between md:items-end mb-12 md:mb-24 gap-6"
+        >
+          <h2
+            class="text-4xl md:text-6xl lg:text-8xl font-display font-bold tracking-tighter italic"
+          >
+            WORK<span
+              class="text-accent opacity-50 block not-italic text-2xl md:text-5xl"
+              >Selected.</span
+            >
+          </h2>
+          <p
+            class="max-w-[300px] text-gray-500 text-sm md:text-base hidden md:block"
+          >
+            01 — 04 Projects of the year award winning category designs.
+          </p>
+        </div>
+
+        <div class="grid gap-16 md:gap-40">
+          <!-- Project Item -->
+          <div
+            class="project-item flex flex-col md:flex-row gap-8 md:gap-16 items-center"
+          >
+            <div
+              class="w-full md:w-3/5 overflow-hidden rounded-2xl md:rounded-[3rem] bg-muted relative group"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1635776062127-d379bfcba9f8?auto=format&fit=crop&q=80&w=1200"
+                class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-105"
+                alt="Project"
+              />
+              <div
+                class="absolute inset-0 bg-accent/20 opacity-0 group-hover:opacity-100 transition-opacity"
+              ></div>
+            </div>
+            <div class="w-full md:w-2/5">
+              <span
+                class="text-accent text-[8px] md:text-xs tracking-[0.3em] font-bold"
+                >2024 / UI-DEVELOPMENT</span
+              >
+              <h3
+                class="text-3xl md:text-5xl font-display font-bold mt-3 md:mt-4 mb-4 md:mb-6 italic tracking-tight underline underline-offset-8 decoration-1 decoration-white/20"
+              >
+                Aura Analytics
+              </h3>
+              <p
+                class="text-gray-500 mb-6 md:mb-8 leading-relaxed text-sm md:text-base"
+              >
+                A data visualization platform focusing on minimalism and complex
+                data structures for tech firms.
+              </p>
+              <button
+                class="group flex items-center gap-4 text-[8px] md:text-xs font-bold uppercase tracking-widest text-accent"
+              >
+                Discover More
+                <span
+                  class="w-8 h-8 md:w-10 md:h-10 rounded-full border border-accent/30 flex items-center justify-center group-hover:bg-accent group-hover:text-dark transition-all"
+                >
+                  <i
+                    data-lucide="chevron-right"
+                    class="w-3 h-3 md:w-4 md:h-4"
+                  ></i>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Project Item 2 (Reversed) -->
+          <div
+            class="project-item flex flex-col md:flex-row-reverse gap-8 md:gap-16 items-center"
+          >
+            <div
+              class="w-full md:w-3/5 overflow-hidden rounded-2xl md:rounded-[3rem] bg-muted relative group"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?auto=format&fit=crop&q=80&w=1200"
+                class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-105"
+                alt="Project"
+              />
+              <div
+                class="absolute inset-0 bg-accent/20 opacity-0 group-hover:opacity-100 transition-opacity"
+              ></div>
+            </div>
+            <div class="w-full md:w-2/5">
+              <span
+                class="text-accent text-[8px] md:text-xs tracking-[0.3em] font-bold"
+                >2023 / PRODUCT-DESIGN</span
+              >
+              <h3
+                class="text-3xl md:text-5xl font-display font-bold mt-3 md:mt-4 mb-4 md:mb-6 italic tracking-tight underline underline-offset-8 decoration-1 decoration-white/20"
+              >
+                Hyperion Studio
+              </h3>
+              <p
+                class="text-gray-500 mb-6 md:mb-8 leading-relaxed text-sm md:text-base"
+              >
+                Full-scale digital overhaul for a Japanese architectural firm.
+                Heavy use of WebGL.
+              </p>
+              <button
+                class="group flex items-center gap-4 text-[8px] md:text-xs font-bold uppercase tracking-widest text-accent"
+              >
+                Discover More
+                <span
+                  class="w-8 h-8 md:w-10 md:h-10 rounded-full border border-accent/30 flex items-center justify-center group-hover:bg-accent group-hover:text-dark transition-all"
+                >
+                  <i
+                    data-lucide="chevron-right"
+                    class="w-3 h-3 md:w-4 md:h-4"
+                  ></i>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CINEMATIC MARQUEE -->
+    <section
+      class="py-8 md:py-16 border-y border-white/5 overflow-hidden bg-dark"
+    >
+      <div class="relative flex overflow-hidden">
+        <div
+          class="animate-marquee whitespace-nowrap flex items-center gap-8 md:gap-24"
+        >
+          <span
+            class="text-2xl md:text-7xl font-display font-bold italic uppercase tracking-tighter opacity-50"
+            >Absolute Performance</span
+          >
+          <i
+            data-lucide="star"
+            class="text-accent w-6 h-6 md:w-8 md:h-8 fill-accent flex-shrink-0"
+          ></i>
+          <span
+            class="text-2xl md:text-7xl font-display font-bold italic uppercase tracking-tighter text-accent underline decoration-1 underline-offset-8"
+            >Next-Gen Interface</span
+          >
+          <i
+            data-lucide="zap"
+            class="text-accent w-6 h-6 md:w-8 md:h-8 fill-accent flex-shrink-0"
+          ></i>
+          <span
+            class="text-2xl md:text-7xl font-display font-bold italic uppercase tracking-tighter opacity-70 outline-text"
+            >Conversion Focused</span
+          >
+          <i
+            data-lucide="shield-check"
+            class="text-accent w-6 h-6 md:w-12 md:h-12 flex-shrink-0"
+          ></i>
+          <!-- Loop -->
+          <span
+            class="text-2xl md:text-7xl font-display font-bold italic uppercase tracking-tighter opacity-50"
+            >Absolute Performance</span
+          >
+          <i
+            data-lucide="star"
+            class="text-accent w-6 h-6 md:w-8 md:h-8 fill-accent flex-shrink-0"
+          ></i>
+          <span
+            class="text-2xl md:text-7xl font-display font-bold italic uppercase tracking-tighter text-accent underline decoration-1 underline-offset-8"
+            >Next-Gen Interface</span
+          >
+          <i
+            data-lucide="zap"
+            class="text-accent w-6 h-6 md:w-8 md:h-8 fill-accent flex-shrink-0"
+          ></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE TESTIMONIAL SLIDER -->
+    <section
+      id="testimonials"
+      class="py-16 md:py-32 px-4 md:px-8 relative overflow-hidden"
+    >
+      <div class="max-w-7xl mx-auto">
+        <!-- Header with Navigation -->
+        <div
+          class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-20 reveal gap-6"
+        >
+          <div>
+            <span
+              class="text-accent font-bold uppercase tracking-[0.4em] text-[8px] md:text-[10px] block mb-4"
+              >Verification // 04</span
+            >
+            <h2
+              class="text-4xl md:text-8xl font-display font-bold tracking-tighter italic uppercase"
+            >
+              Trusted <br />
+              <span class="text-white/20 not-italic outline-text italic"
+                >Voices.</span
+              >
+            </h2>
+          </div>
+
+          <!-- Custom Nav Buttons -->
+          <div class="flex gap-3 md:gap-4">
+            <button
+              id="prev-test"
+              class="w-12 h-12 md:w-16 md:h-16 rounded-full border border-white/10 flex items-center justify-center hover:bg-accent hover:text-dark transition-all duration-500 group flex-shrink-0"
+            >
+              <i
+                data-lucide="arrow-left"
+                class="group-hover:scale-110 w-5 h-5 md:w-6 md:h-6"
+              ></i>
+            </button>
+            <button
+              id="next-test"
+              class="w-12 h-12 md:w-16 md:h-16 rounded-full border border-white/10 flex items-center justify-center hover:bg-accent hover:text-dark transition-all duration-500 group flex-shrink-0"
+            >
+              <i
+                data-lucide="arrow-right"
+                class="group-hover:scale-110 w-5 h-5 md:w-6 md:h-6"
+              ></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Slider Track -->
+        <div
+          class="overflow-x-auto md:overflow-hidden cursor-grab active:cursor-grabbing pb-4 md:pb-0"
+          id="testimonial-container"
+        >
+          <div
+            class="flex gap-4 md:gap-8 transition-transform duration-700 ease-out"
+            id="testimonial-track"
+          >
+            <!-- Card 1 -->
+            <div
+              class="min-w-full md:min-w-[450px] glass-card rounded-2xl md:rounded-[3rem] p-6 md:p-12 flex flex-col justify-between border-white/5 h-auto md:h-[450px]"
+            >
+              <div>
+                <span
+                  class="text-[8px] md:text-[10px] text-accent font-bold opacity-30 tracking-widest"
+                  >01 / BRAND IDENTITY</span
+                >
+                <p
+                  class="text-lg md:text-2xl font-display italic leading-relaxed mt-6 md:mt-8 mb-6 md:mb-10"
+                >
+                  "Asad is a visual magician. Our site doesn't just look better;
+                  it feels premium. A true asset for any modern tech brand."
+                </p>
+              </div>
+              <div
+                class="flex items-center gap-4 border-t border-white/5 pt-6 md:pt-8"
+              >
+                <div
+                  class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-accent/20 flex-shrink-0 flex items-center justify-center font-bold text-accent text-sm md:text-base"
+                >
+                  RK
+                </div>
+                <div class="min-w-0">
+                  <p
+                    class="text-xs md:text-sm font-bold uppercase tracking-widest italic truncate"
+                  >
+                    Rahul Kapoor
+                  </p>
+                  <p
+                    class="text-[8px] md:text-[10px] text-white/40 uppercase font-bold tracking-tighter"
+                  >
+                    CEO, Nexus Academy
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div
+              class="min-w-full md:min-w-[450px] glass-card rounded-2xl md:rounded-[3rem] p-6 md:p-12 flex flex-col justify-between border-accent/40 bg-white/[0.02] h-auto md:h-[450px]"
+            >
+              <div>
+                <span
+                  class="text-[8px] md:text-[10px] text-accent font-bold opacity-30 tracking-widest"
+                  >02 / SAAS PRODUCT</span
+                >
+                <p
+                  class="text-lg md:text-2xl font-display italic leading-relaxed mt-6 md:mt-8 mb-6 md:mb-10 text-accent"
+                >
+                  "We saw a 40% increase in lead conversion within a week. The
+                  interaction design is simply world-class."
+                </p>
+              </div>
+              <div
+                class="flex items-center gap-4 border-t border-white/5 pt-6 md:pt-8"
+              >
+                <div
+                  class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-accent text-dark flex-shrink-0 flex items-center justify-center font-bold text-sm md:text-base"
+                >
+                  SD
+                </div>
+                <div class="min-w-0">
+                  <p
+                    class="text-xs md:text-sm font-bold uppercase tracking-widest italic truncate"
+                  >
+                    Sarah Daniel
+                  </p>
+                  <p
+                    class="text-[8px] md:text-[10px] text-white/40 uppercase font-bold tracking-tighter"
+                  >
+                    Growth Lead, Aetheria Labs
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div
+              class="min-w-full md:min-w-[450px] glass-card rounded-2xl md:rounded-[3rem] p-6 md:p-12 flex flex-col justify-between border-white/5 h-auto md:h-[450px]"
+            >
+              <div>
+                <span
+                  class="text-[8px] md:text-[10px] text-accent font-bold opacity-30 tracking-widest"
+                  >03 / EXPERIENCE DESIGN</span
+                >
+                <p
+                  class="text-lg md:text-2xl font-display italic leading-relaxed mt-6 md:mt-8 mb-6 md:mb-10"
+                >
+                  "Clean code, crazy animations, and deep understanding of UX.
+                  Asad delivered exactly what he promised."
+                </p>
+              </div>
+              <div
+                class="flex items-center gap-4 border-t border-white/5 pt-6 md:pt-8"
+              >
+                <div
+                  class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/5 border border-white/10 flex-shrink-0 flex items-center justify-center font-bold text-sm md:text-base"
+                >
+                  MK
+                </div>
+                <div class="min-w-0">
+                  <p
+                    class="text-xs md:text-sm font-bold uppercase tracking-widest italic truncate"
+                  >
+                    Marc Keller
+                  </p>
+                  <p
+                    class="text-[8px] md:text-[10px] text-white/40 uppercase font-bold tracking-tighter"
+                  >
+                    Founder, Swiss Labs
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div
+              class="min-w-full md:min-w-[450px] glass-card rounded-2xl md:rounded-[3rem] p-6 md:p-12 flex flex-col justify-between border-white/5 h-auto md:h-[450px]"
+            >
+              <div>
+                <span
+                  class="text-[8px] md:text-[10px] text-accent font-bold opacity-30 tracking-widest"
+                  >04 / WEB ARCHITECTURE</span
+                >
+                <p
+                  class="text-lg md:text-2xl font-display italic leading-relaxed mt-6 md:mt-8 mb-6 md:mb-10"
+                >
+                  "Every scroll is intentional. Every detail is perfect. He
+                  doesn't just build sites; he crafts digital futures."
+                </p>
+              </div>
+              <div
+                class="flex items-center gap-4 border-t border-white/5 pt-6 md:pt-8"
+              >
+                <div
+                  class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-accent/20 flex-shrink-0 flex items-center justify-center font-bold text-accent text-sm md:text-base italic"
+                >
+                  AM
+                </div>
+                <div class="min-w-0">
+                  <p
+                    class="text-xs md:text-sm font-bold uppercase tracking-widest italic truncate"
+                  >
+                    Arjun Mehta
+                  </p>
+                  <p
+                    class="text-[8px] md:text-[10px] text-white/40 uppercase font-bold tracking-tighter"
+                  >
+                    CTO, Digital Pulse
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div
+              class="min-w-full md:min-w-[450px] glass-card rounded-2xl md:rounded-[3rem] p-6 md:p-12 flex flex-col justify-between border-white/5 h-auto md:h-[450px]"
+            >
+              <div>
+                <span
+                  class="text-[8px] md:text-[10px] text-accent font-bold opacity-30 tracking-widest"
+                  >05 / E-COMMERCE</span
+                >
+                <p
+                  class="text-lg md:text-2xl font-display italic leading-relaxed mt-6 md:mt-8 mb-6 md:mb-10"
+                >
+                  "Minimal, bold, and high-converting. Asad's work stood out
+                  among 20 other portfolios we reviewed."
+                </p>
+              </div>
+              <div
+                class="flex items-center gap-4 border-t border-white/5 pt-6 md:pt-8"
+              >
+                <div
+                  class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/5 border border-white/10 flex-shrink-0 flex items-center justify-center font-bold text-sm md:text-base"
+                >
+                  JW
+                </div>
+                <div class="min-w-0">
+                  <p
+                    class="text-xs md:text-sm font-bold uppercase tracking-widest italic truncate"
+                  >
+                    Julian W.
+                  </p>
+                  <p
+                    class="text-[8px] md:text-[10px] text-white/40 uppercase font-bold tracking-tighter"
+                  >
+                    MD, Tokyo Retail Group
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer / Contact -->
+    <footer id="contact" class="pb-8 md:pb-12 px-4 md:px-8">
+      <div class="max-w-[1400px] mx-auto">
+        <div
+          class="bg-muted border border-white/5 rounded-3xl md:rounded-[4rem] p-8 md:p-32 flex flex-col items-center text-center relative overflow-hidden group"
+        >
+          <div
+            class="absolute inset-0 bg-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+          ></div>
+          <h2
+            class="text-4xl md:text-7xl lg:text-[9vw] font-display font-bold tracking-tighter leading-none mb-8 md:mb-12 italic relative z-10"
+          >
+            CORE <span class="outline-text">PROJECT?</span>
+          </h2>
+          <a
+            href="mailto:asadshk0002@gmail.com"
+            class="text-lg md:text-2xl lg:text-5xl font-display font-medium text-accent hover:opacity-50 transition-opacity break-all relative z-10"
+            >HELLO@ASADCORE.COM</a
+          >
+
+          <div
+            class="mt-12 md:mt-20 flex flex-wrap justify-center gap-6 md:gap-12 text-[8px] md:text-[10px] uppercase tracking-[0.5em] opacity-40 relative z-10"
+          >
+            <a href="#" class="hover:text-accent hover:opacity-100">Dribbble</a>
+            <a href="#" class="hover:text-accent hover:opacity-100">Behance</a>
+            <a href="#" class="hover:text-accent hover:opacity-100"
+              >Instagram</a
+            >
+            <a href="#" class="hover:text-accent hover:opacity-100">Github</a>
+          </div>
+        </div>
+
+        <div
+          class="mt-12 md:mt-20 flex flex-col md:flex-row justify-between items-center gap-4 text-[8px] md:text-[10px] uppercase tracking-[0.2em] opacity-40 text-center"
+        >
+          <p>© 2025 ASAD CORE — ALL RIGHTS RESERVED</p>
+          <p class="hidden md:block">INDIAN-BORN / GLOBAL MINDSET</p>
+        </div>
+      </div>
+    </footer>
+
+
+    <script>
+      // Init Lucide Icons
+      lucide.createIcons();
+
+      // High Fidelity Custom Cursor Logic (desktop only)
+      if (window.innerWidth >= 1024) {
+        const cursor = document.getElementById("cursor");
+        const cursorOutline = document.getElementById("cursor-outline");
+
+        window.addEventListener("mousemove", (e) => {
+          gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+          gsap.to(cursorOutline, {
+            x: e.clientX - 16,
+            y: e.clientY - 16,
+            duration: 0.15,
+          });
+        });
+
+        // Click interaction
+        window.addEventListener("mousedown", () =>
+          gsap.to(cursorOutline, { scale: 0.5 }),
+        );
+        window.addEventListener("mouseup", () =>
+          gsap.to(cursorOutline, { scale: 1 }),
+        );
+
+        // Hover effect for links
+        const targets = document.querySelectorAll("button, a, .glass-card");
+        targets.forEach((t) => {
+          t.addEventListener("mouseenter", () =>
+            gsap.to(cursorOutline, {
+              scale: 2.5,
+              backgroundColor: "rgba(212, 255, 63, 0.1)",
+              borderColor: "#D4FF3F",
+            }),
+          );
+          t.addEventListener("mouseleave", () =>
+            gsap.to(cursorOutline, {
+              scale: 1,
+              backgroundColor: "transparent",
+              borderColor: "#D4FF3F",
+            }),
+          );
+        });
+      }
+
+      // Page Loader Timeline
+      const tl = gsap.timeline();
+      tl.to("#loader-bar", {
+        width: "100%",
+        duration: 1.2,
+        ease: "power3.inOut",
+      })
+        .to("#loader-logo", { opacity: 1, y: -10, duration: 0.4 }, "-=0.2")
+        .to("#preloader", { y: "-100%", duration: 0.8, ease: "expo.inOut" })
+        .from(
+          ".hero-title",
+          { y: 150, skewY: 7, opacity: 0, duration: 1.2, ease: "expo.out" },
+          "-=0.3",
+        )
+        .from(
+          ".hero-reveal",
+          { y: 30, opacity: 0, duration: 1, stagger: 0.1 },
+          "-=1",
+        )
+        .to(".line-growth", {
+          width: "100%",
+          duration: 2,
+          ease: "none",
+          repeat: -1,
+        });
+
+      // Scroll Based Section Reveal
+      gsap.registerPlugin(ScrollTrigger);
+
+      document.querySelectorAll("section").forEach((section) => {
+        gsap.from(section, {
+          scrollTrigger: {
+            trigger: section,
+            start: "top 90%",
+          },
+          opacity: 0,
+          y: 30,
+          duration: 1,
+          ease: "power3.out",
+        });
+      });
+
+      // Navbar blur on scroll
+      window.addEventListener("scroll", () => {
+        const nav = document.getElementById("navbar");
+        if (window.scrollY > 50) {
+          nav.classList.add("bg-dark/80", "backdrop-blur-xl", "py-4");
+          nav.classList.remove("py-6", "md:py-8");
+        } else {
+          nav.classList.remove("bg-dark/80", "backdrop-blur-xl", "py-4");
+          nav.classList.add("py-6", "md:py-8");
+        }
+      });
+
+      // Testimonial Slider Logic
+      document.addEventListener("DOMContentLoaded", () => {
+        const track = document.getElementById("testimonial-track");
+        const nextBtn = document.getElementById("next-test");
+        const prevBtn = document.getElementById("prev-test");
+        const container = document.getElementById("testimonial-container");
+
+        let index = 0;
+
+        function getCardWidth() {
+          if (window.innerWidth < 768) {
+            return window.innerWidth - 32; // Account for padding
+          }
+          return 450 + 32; // card width + gap
+        }
+
+        function updateSlider() {
+          const cardWidth = getCardWidth();
+          gsap.to(track, {
+            x: -index * cardWidth,
+            duration: 1.2,
+            ease: "expo.out",
+          });
+        }
+
+        nextBtn.addEventListener("click", () => {
+          index++;
+          if (index > 4) {
+            index = 0;
+          }
+          updateSlider();
+        });
+
+        prevBtn.addEventListener("click", () => {
+          if (index > 0) {
+            index--;
+          } else {
+            index = 4;
+          }
+          updateSlider();
+        });
+
+        // Handle window resize
+        window.addEventListener("resize", updateSlider);
+      });
+
+      // Mobile Menu Toggle
+      const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      const mobileMenuLinks = document.querySelectorAll(".mobile-menu-link");
+
+      mobileMenuBtn.addEventListener("click", () => {
+        mobileMenuBtn.classList.toggle("active");
+        mobileMenu.classList.toggle("active");
+        document.body.classList.toggle("menu-open");
+      });
+
+      // Close menu when clicking links
+      mobileMenuLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileMenuBtn.classList.remove("active");
+          mobileMenu.classList.remove("active");
+          document.body.classList.remove("menu-open");
+        });
+      });
+
+      // Close menu on escape key
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && mobileMenu.classList.contains("active")) {
+          mobileMenuBtn.classList.remove("active");
+          mobileMenu.classList.remove("active");
+          document.body.classList.remove("menu-open");
+        }
+      });
+    </script>
+  </body>
+</html>
